@@ -66,7 +66,7 @@ class CourseController extends Controller
     {
         return [
             'name' => 'required|string|max:255',
-            'description' => 'required|string|max:2000',
+            'description' => 'nullable|string',
             'duration' => 'required|integer|min:1',
             'fee' => 'required|numeric|min:0',
             'difficulty' => [
