@@ -2,29 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Student\StoreStudentRequest;
+use App\Http\Requests\Student\UpdateStudentRequest;
+use App\Models\Course;
 use App\Models\Student;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
-        ]);
+        return view('student.list');
     }
 
     public function create()
     {
-        return view('student.create');
+        return view('student.create', ['courses' => Course::orderBy('name')->get()]);
     }
 
-    public function store(Request $request)
+    public function store(StoreStudentRequest $request)
     {
-        $student = Student::create(
-            $request->validate($this->rules())
-        );
+        $data = $request->validated();
+        $courseIds = $data['course_ids'] ?? [];
+        unset($data['course_ids']);
+        $student = Student::create($data);
+        $student->courses()->sync($courseIds);
 
         return redirect()->route('students.index')
             ->with('success', "Student {$student->name} created successfully!");
@@ -32,23 +33,27 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
-        return view('student.detail', [
-            'student' => $student,
-        ]);
+        return view('student.detail', compact('student'));
     }
 
     public function edit(Student $student)
     {
         return view('student.edit', [
             'student' => $student,
+            'courses' => Course::orderBy('name')->get(),
         ]);
     }
 
-    public function update(Request $request, Student $student)
+    public function update(UpdateStudentRequest $request, Student $student)
     {
-        $student->update(
-            $request->validate($this->rules($student))
-        );
+        $data = $request->validated();
+        $courseIds = $data['course_ids'] ?? [];
+        $syncCourses = array_key_exists('course_ids', $data);
+        unset($data['course_ids']);
+        $student->update($data);
+        if ($syncCourses) {
+            $student->courses()->sync($courseIds);
+        }
 
         return redirect()->route('students.show', $student)
             ->with('success', 'Student updated successfully!');
@@ -60,21 +65,5 @@ class StudentController extends Controller
 
         return redirect()->route('students.index')
             ->with('success', 'Student deleted successfully!');
-    }
-
-    private function rules(?Student $student = null): array
-    {
-        return [
-            'name' => 'required|string|max:255',
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('students')->ignore($student?->id),
-            ],
-            'phone' => 'required|string|max:20',
-            'address' => 'nullable|string|max:500',
-            'date_of_birth' => 'nullable|date',
-        ];
     }
 }
