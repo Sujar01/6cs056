@@ -1,58 +1,54 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Training Institute Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel coursework for Advanced Full Stack Development. This branch includes student and course CRUD, enrollment links, JSON APIs, live search, student pagination and responsive Tailwind views.
 
-## About Laravel
+**Coursework status** — Workshop 4 is incomplete. Registration, login, roles and course ownership restrictions are absent. Workshop 5 course search therefore has no ownership filtering. Keep this as a local coursework prototype until those requirements are completed. See [the workshop report](docs/workshop-report.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Run locally in Ubuntu
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Use PHP 8.3 or newer compatible with Laravel 13, Composer, Node.js 22 and npm. PHP needs the database driver for the database you choose.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone --branch Workshop-6 https://github.com/Sujar01/6cs056.git
+cd 6cs056
+composer install
+cp .env.example .env
+php artisan key:generate
+npm ci
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+For the coursework MySQL setup, create a new database in your local MySQL instance. Set the matching connection, database name and your local database credentials in `.env`. Keep that file local. The example defaults to MySQL.
 
-## Contributing
+```bash
+php artisan migrate
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Open http://127.0.0.1:8000. Use Students and Courses in the navigation. Create a course, then create or edit a student and select courses to enroll them. Use the search boxes and the student Previous and Next buttons to verify the lists.
 
-## Code of Conduct
+For a quick SQLite-only local run, create a new empty file and change the two database settings in `.env` to `DB_CONNECTION=sqlite` and `DB_DATABASE` set to the absolute path printed below. Then run the same migration and serve commands.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+touch database/database.sqlite
+realpath database/database.sqlite
+```
 
-## Security Vulnerabilities
+For live frontend development, run `npm run dev` in a second terminal while Laravel is running. Rebuild with `npm run build` when using compiled assets.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Checks
 
-## License
+```bash
+php artisan route:list
+php artisan migrate:status
+php artisan test
+php artisan optimize:clear
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The automated database tests use an isolated in-memory SQLite connection. Migration status uses your configured local database. Review its configuration before migrating an existing database.
+
+The JSON endpoints are `/api/students` and `/api/courses`. Both support listing, creation, viewing, updating and deletion. The report includes HTTP test evidence and responsive screenshots.
+
+## Attribution
+
+The workshop briefs and the [reference repository](https://github.com/np03cs4a240277-alt/6CS056-Workshop) informed the implementation. The existing project structure and field names were retained where practical. Confirm the course collaboration and attribution rules before submission.
