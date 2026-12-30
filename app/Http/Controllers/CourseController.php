@@ -5,12 +5,25 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Course\StoreCourseRequest;
 use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
     public function index()
     {
-        return view('course.list', ['courses' => Course::all()]);
+        return view('course.list', ['courses' => Course::latest('id')->get()]);
+    }
+
+    public function search(Request $request)
+    {
+        $validated = $request->validate(['search' => 'nullable|string|max:255']);
+        $search = trim($validated['search'] ?? '');
+        $query = Course::query()->latest('id');
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        return response()->json($query->get());
     }
 
     public function create()
